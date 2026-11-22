@@ -1,1 +1,0 @@
-Delegate multihash type mappings in Prefix to the multihash library.

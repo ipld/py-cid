@@ -3,6 +3,59 @@ History
 
 .. towncrier release notes start
 
+py-cid v0.6.0 (2026-11-22)
+--------------------------
+
+Breaking Changes
+~~~~~~~~~~~~~~~~
+
+- Change CIDv1.encode() default encoding from base58btc to base32 to conform with the CID specification.
+
+  This also changes ``str(cid)`` for CIDv1 objects (which uses ``encode()``), and therefore IPLD JSON serialization via ``to_json_dict()`` / ``CIDJSONEncoder``, which emit the string form. Callers that require base58btc must pass ``encode("base58btc")`` explicitly. (`#66 <https://github.com/ipld/py-cid/issues/66>`__)
+
+
+Bugfixes
+~~~~~~~~
+
+- Validate multihash correctness in CIDv0 constructor. (`#63 <https://github.com/ipld/py-cid/issues/63>`__)
+- Support all standard hash types from multihash library in Prefix.sum(). (`#64 <https://github.com/ipld/py-cid/issues/64>`__)
+- Delegate multihash type mappings in Prefix to the multihash library. (`#65 <https://github.com/ipld/py-cid/issues/65>`__)
+- Fix `from_reader()` to properly parse multi-byte varints for codec and multihash length. (`#67 <https://github.com/ipld/py-cid/issues/67>`__)
+- Update `CIDSet.for_each()` to stop iteration and return the error if the callback function raises an exception or returns an exception. (`#69 <https://github.com/ipld/py-cid/issues/69>`__)
+
+
+Improved Documentation
+~~~~~~~~~~~~~~~~~~~~~~
+
+- Document ``Undef`` in the API reference and type stubs. (`#68 <https://github.com/ipld/py-cid/issues/68>`__)
+
+
+Features
+~~~~~~~~
+
+- Add ``Undef`` sentinel for representing undefined/nil CIDs, matching go-cid ``Undef``. (`#68 <https://github.com/ipld/py-cid/issues/68>`__)
+- Add `pytest-benchmark` based performance benchmarking tests to evaluate `Cid.prefix`, `Cid.encode`, and `Prefix.sum` execution speeds. (`#71 <https://github.com/ipld/py-cid/issues/71>`__)
+- Add property-based fuzz testing using `hypothesis` to ensure CID parsing and encoding are robust against arbitrary input and do not crash. (`#72 <https://github.com/ipld/py-cid/issues/72>`__)
+
+
+Internal Changes - for py-cid Contributors
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+- Add ``version.json`` for consistency with go-cid and the multiformats ecosystem; bump-my-version keeps it in sync on release. (`#73 <https://github.com/ipld/py-cid/issues/73>`__)
+
+
+Miscellaneous Changes
+~~~~~~~~~~~~~~~~~~~~~
+
+- Raise lower bounds to ``py-multihash>=4.0.0``, ``py-multibase>=2.1.0``, and ``py-multicodec>=1.1.0``. (`#89 <https://github.com/ipld/py-cid/issues/89>`__)
+
+
+Performance Improvements
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+- Cache ``CIDv1.buffer`` after the first access so repeated serialization does not recompute the byte representation. (`#70 <https://github.com/ipld/py-cid/issues/70>`__)
+
+
 py-cid v0.5.0 (2026-02-13)
 --------------------------
 
