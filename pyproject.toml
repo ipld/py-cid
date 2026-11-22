@@ -31,10 +31,10 @@ classifiers = [
 ]
 requires-python = ">=3.10"
 dependencies = [
-    "py-multibase>=1.0.0",
-    "py-multicodec>=1.0.0",
+    "py-multibase>=2.1.0",
+    "py-multicodec>=1.1.0",
     "morphys>=1.0,<2.0",
-    "py-multihash>=3.0.0",
+    "py-multihash>=4.0.0",
 ]
 
 [project.urls]

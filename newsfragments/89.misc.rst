@@ -1,0 +1,1 @@
+Raise lower bounds to ``py-multihash>=4.0.0``, ``py-multibase>=2.1.0``, and ``py-multicodec>=1.1.0``.
