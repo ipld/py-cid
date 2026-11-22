@@ -131,8 +131,7 @@ class TestPrefix:
         cid = prefix.sum(b"hello world")
         assert isinstance(cid, CIDv1)
         assert cid.codec == "raw"
-        expected_type = "id" if mh_type == "identity" else mh_type
-        assert cid.prefix().mh_type == expected_type
+        assert cid.prefix().mh_type == mh_type
 
 
 class TestCIDPrefix:
