@@ -14,9 +14,12 @@ from cid import (
     V0Builder,
     V1Builder,
     extract_encoding,
+    from_bytes,
     from_bytes_strict,
     from_reader,
     from_string,
+    is_cid,
+    make_cid,
     must_parse,
     parse_ipfs_path,
 )
@@ -106,15 +109,31 @@ class TestExtractEncoding:
             extract_encoding("!invalid")
 
 
+class TestBinaryCIDv0:
+    """A binary CIDv0 is a bare sha2-256 multihash (34 bytes, ``0x12 0x20``)."""
+
+    def test_from_bytes_roundtrip(self, cidv0):
+        assert from_bytes(cidv0.to_bytes()) == cidv0
+
+    def test_make_cid_and_is_cid(self, cidv0):
+        assert make_cid(cidv0.buffer) == cidv0
+        assert is_cid(cidv0.buffer)
+
+    def test_base58_string_still_parses(self, cidv0):
+        assert from_bytes(cidv0.encode()) == cidv0
+
+
 class TestFromBytesStrict:
     """Tests for from_bytes_strict function"""
 
-    def test_from_bytes_strict_cidv0(self, test_hash):
-        """from_bytes_strict: parses CIDv0 without trailing bytes"""
-        # Note: from_bytes_strict works best with CIDv1 which has proper buffer format
-        # For CIDv0, from_bytes expects base58-encoded strings, not raw multihash
-        # So we test with CIDv1 instead, which is the primary use case
-        pass  # Skip - from_bytes_strict is primarily for CIDv1 with proper buffer format
+    def test_from_bytes_strict_cidv0(self, cidv0):
+        """from_bytes_strict: parses binary CIDv0 without trailing bytes"""
+        assert from_bytes_strict(cidv0.buffer) == cidv0
+
+    def test_from_bytes_strict_cidv0_with_trailing_bytes(self, cidv0):
+        """from_bytes_strict: rejects binary CIDv0 followed by extra bytes"""
+        with pytest.raises(ValueError):
+            from_bytes_strict(cidv0.buffer + b"\x00")
 
     def test_from_bytes_strict_cidv1(self, cidv1):
         """from_bytes_strict: parses CIDv1 without trailing bytes"""
@@ -357,13 +376,13 @@ class TestUndef:
 class TestFromReader:
     """Tests for from_reader function"""
 
-    def test_from_reader_cidv0(self, test_hash):
-        """from_reader: parses CIDv0 from reader"""
-        # CIDv0 buffer is just multihash, from_reader expects raw CID bytes
-        # For CIDv0, we need to pass the multihash directly
-        # Actually, from_reader expects a version byte, but CIDv0 doesn't have one
-        # So we'll test with CIDv1 which has proper format
-        pass  # Skip this test - CIDv0 doesn't work with from_reader as designed
+    def test_from_reader_cidv0(self, cidv0):
+        """from_reader: parses binary CIDv0 and leaves the rest of the stream"""
+        reader = io.BytesIO(cidv0.buffer + b"rest")
+        bytes_read, result = from_reader(reader)
+        assert result == cidv0
+        assert bytes_read == len(cidv0.buffer)
+        assert reader.read() == b"rest"
 
     def test_from_reader_cidv1(self, cidv1):
         """from_reader: parses CIDv1 from reader"""
