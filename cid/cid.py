@@ -480,6 +480,10 @@ def from_bytes(cidbytes: bytes) -> CIDv0 | CIDv1:
         msg = "argument length can not be zero"
         raise ValueError(msg)
 
+    # binary CIDv0: a bare sha2-256 multihash, as in go-cid's CidFromBytes
+    if len(cidbytes) == 34 and cidbytes[:2] == b"\x12\x20":
+        return CIDv0(cidbytes)
+
     # first byte for identity multibase and CIDv0 is 0x00
     # putting in assumption that multibase for CIDv0 can not be identity
     # refer: https://github.com/ipld/cid/issues/13#issuecomment-326490275
@@ -614,8 +618,8 @@ def from_reader(reader) -> tuple[int, CIDv0 | CIDv1]:
 
     version = int(first_byte[0])
 
-    if version == 0:
-        # CIDv0: first byte is the multihash code
+    if version in (0, 0x12):
+        # CIDv0 has no version byte: the first byte is the multihash code (sha2-256)
         try:
             mh_length = varint.decode_stream(tr)
             digest = tr.read(mh_length)
