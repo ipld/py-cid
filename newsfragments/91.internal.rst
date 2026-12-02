@@ -1,0 +1,1 @@
+Fixed the pyrefly lint failures on ``Multihash`` attribute access after the py-multihash 4.0 upgrade.
