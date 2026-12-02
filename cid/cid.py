@@ -173,10 +173,7 @@ class BaseCID:
         from .prefix import Prefix
 
         # Decode multihash to get type and length
-        mh_info = mh.decode(self.multihash)
-        # mh_info has name, code, length, digest attributes
-        mh_type = mh_info.name
-        mh_length = mh_info.length
+        _code, mh_type, mh_length, _digest = mh.decode(self.multihash)
 
         return Prefix(
             version=self.version,
@@ -231,14 +228,14 @@ class CIDv0(BaseCID):
         multihash_bytes = ensure_bytes(multihash)
         # Validate multihash is sha2-256 with 32-byte digest
         try:
-            mh_info = mh.decode(multihash_bytes)
+            code, name, length, _digest = mh.decode(multihash_bytes)
         except Exception as e:
             raise ValueError(f"invalid multihash for CIDv0: {e}") from e
 
-        if mh_info.code != 0x12 or mh_info.length != 32:
+        if code != 0x12 or length != 32:
             raise ValueError(
                 f"invalid hash for CIDv0: must be sha2-256 with 32-byte digest, "
-                f"got {mh_info.name} with {mh_info.length}-byte digest"
+                f"got {name} with {length}-byte digest"
             )
 
         super().__init__(0, self.CODEC, multihash)
