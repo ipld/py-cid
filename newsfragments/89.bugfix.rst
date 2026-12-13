@@ -1,0 +1,1 @@
+Fixed ``from_bytes``, ``make_cid``, ``from_bytes_strict`` and ``from_reader`` so they parse a binary CIDv0 (a bare sha2-256 multihash).
