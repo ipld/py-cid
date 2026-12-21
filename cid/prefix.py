@@ -59,6 +59,9 @@ def _decode_varint(data: bytes, offset: int = 0) -> tuple[int, int]:
         if shift >= 64:  # Prevent overflow
             msg = "Varint too large"
             raise ValueError(msg)
+    else:
+        msg = "Truncated varint: unexpected end of data"
+        raise ValueError(msg)
 
     return value, bytes_consumed
 
