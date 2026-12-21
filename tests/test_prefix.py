@@ -166,3 +166,16 @@ class TestCIDPrefix:
         # Can't easily round-trip without original data, but we can verify structure
         assert prefix.version == cid.version
         assert prefix.codec == cid.codec
+
+
+def test_decode_varint_truncated_raises():
+    from cid.prefix import _decode_varint
+
+    with pytest.raises(ValueError, match="[Tt]runcated"):
+        _decode_varint(b"\x80")
+
+    with pytest.raises(ValueError, match="[Tt]runcated"):
+        _decode_varint(b"\x81\x82")
+
+    with pytest.raises(ValueError, match="[Tt]runcated"):
+        Prefix.from_bytes(b"\x01\x70\x12\x80")
