@@ -3,6 +3,21 @@ History
 
 .. towncrier release notes start
 
+py-cid v0.6.1 (2026-12-23)
+--------------------------
+
+Bugfixes
+~~~~~~~~
+
+- Fixed ``from_bytes``, ``make_cid``, ``from_bytes_strict`` and ``from_reader`` so they parse a binary CIDv0 (a bare sha2-256 multihash). (`#89 <https://github.com/ipld/py-cid/issues/89>`__)
+
+
+Internal Changes - for py-cid Contributors
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+- Fixed the pyrefly lint failures on ``Multihash`` attribute access after the py-multihash 4.0 upgrade. (`#91 <https://github.com/ipld/py-cid/issues/91>`__)
+
+
 py-cid v0.6.0 (2026-11-22)
 --------------------------
 
